@@ -59,5 +59,8 @@ void execute(const Controls &driver) {
   if (shared ? driver.clawOpen.tapped() : driver.clawOpen.released()) {
     Components::clawOpen();
   }
+
+  // New claw toggle: hold button to run at 100 RPM
+  Components::clawToggle(driver.clawToggle.pressed());
 }
 } // namespace Controller

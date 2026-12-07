@@ -41,6 +41,8 @@ void Controls::update(Controls &driver) {
   driver.clawIntake.update();
   driver.clawOpen.update();
 
+  driver.clawToggle.update();
+
   driver.menuUp.update();
   driver.menuDown.update();
   driver.menuLeft.update();

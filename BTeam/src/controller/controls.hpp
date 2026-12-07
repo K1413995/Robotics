@@ -74,6 +74,8 @@ struct Controls {
   Button driverMode{pros::E_CONTROLLER_DIGITAL_X};
   Button pidMode{pros::E_CONTROLLER_DIGITAL_Y};
 
+  Button clawToggle{pros::E_CONTROLLER_DIGITAL_R1};
+
   static void update(Controls &driver);
 };
 
@@ -83,11 +85,13 @@ inline Controls base{};
 inline Controls john{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                      .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
                      .toggleMacro = Button(pros::E_CONTROLLER_DIGITAL_L2),
-                     .clawOpen = Button(pros::E_CONTROLLER_DIGITAL_R1)};
+                     .clawOpen = Button(pros::E_CONTROLLER_DIGITAL_R1),
+                     .clawToggle = Button(pros::E_CONTROLLER_DIGITAL_Y)};
 // Like john, but the claw is all on R2 (tap opens, hold intakes)
 // and the cardinal turns are on L1 (left) and R1 (right)
 inline Controls nikolai{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                         .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
                         .toggleMacro = Button(pros::E_CONTROLLER_DIGITAL_L2),
                         .turnLeft = Button(pros::E_CONTROLLER_DIGITAL_L1),
-                        .turnRight = Button(pros::E_CONTROLLER_DIGITAL_R1)};
+                        .turnRight = Button(pros::E_CONTROLLER_DIGITAL_R1),
+                        .clawToggle = Button(pros::E_CONTROLLER_DIGITAL_Y)};

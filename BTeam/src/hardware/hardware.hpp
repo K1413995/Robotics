@@ -22,7 +22,8 @@ constexpr int LIFT_LEFT = -5;
 constexpr int LIFT_RIGHT = 7;
 constexpr int LIFT_ROTATION = 4;
 
-constexpr int CLAW = -18;
+constexpr int CLAW = -16;
+constexpr int TOGGLE = -15;
 } // namespace Ports
 
 namespace Hardware {
@@ -35,6 +36,7 @@ extern pros::MotorGroup leftMotors;
 extern pros::MotorGroup rightMotors;
 
 extern pros::Motor claw;
+extern pros::Motor toggle;
 
 // Sensors
 extern pros::IMU imu;

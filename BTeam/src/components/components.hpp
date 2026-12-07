@@ -19,4 +19,7 @@ void startClaw();
 void clawIntake(bool in);
 void clawOpen();
 bool clawOpening();
+
+void startClawToggle();
+void clawToggle(bool held);
 } // namespace Components
