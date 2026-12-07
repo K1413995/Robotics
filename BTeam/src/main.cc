@@ -33,8 +33,12 @@ void initialize() {
     PidTune::start();
   }
   Hardware::liftMotors.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+
   Components::startLift();
+  Components::startClawToggle();
+
   Macro::startMovement();
+  
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_BRAKE);
   chassis.calibrate();
   Hardware::claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
