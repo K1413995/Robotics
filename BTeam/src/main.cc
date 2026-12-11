@@ -35,10 +35,7 @@ void initialize() {
   Hardware::liftMotors.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
 
   Components::startLift();
-  Components::startClawToggle();
-
   Macro::startMovement();
-  
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_BRAKE);
   chassis.calibrate();
   Hardware::claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -53,6 +50,7 @@ static void clearDriverInput() {
   Components::lift(0);
   Components::liftRaw(0);
   Components::clawIntake(false);
+  Components::mountedToggle(false);
 }
 
 void disabled() { clearDriverInput(); }

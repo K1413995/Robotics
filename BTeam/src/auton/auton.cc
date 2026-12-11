@@ -8,6 +8,7 @@
 #include "../components/liftconfig.hpp"
 #include "autonconfig.hpp"
 #include "autonhelpers.hpp"
+#include "mcl.hpp"
 #include "position.hpp"
 
 namespace Auton {
@@ -113,11 +114,14 @@ void skills(Settings::Side side) {
 }
 
 void run(Settings::Routine routine, Settings::Side side) {
+  // MCL keeps the position corrected with the distance sensors while it runs
+  Mcl::start();
   if (routine == Settings::Routine::Skills) {
     skills(side);
   } else {
     match(side);
   }
+  Mcl::stop();
 }
 
 bool setStartPose(Settings::Side side) {

@@ -1,4 +1,6 @@
-// TOGGLE MACRO
+// MACRO TOGGLE
+// Flips the toggle with the lift and drive. The motor on the back is the
+// mounted toggle (components/mountedtoggle.cc)
 #include "macro.hpp"
 #include "../components/components.hpp"
 #include "../hardware/hardware.hpp"
@@ -146,7 +148,7 @@ void runStep() {
 
 } // namespace
 
-bool toggle(bool pressed, bool driverInput, bool liftInput) {
+bool macroToggle(bool pressed, bool driverInput, bool liftInput) {
   if (step == Step::Idle) {
     if (!pressed) {
       updateReturn(liftInput);
@@ -162,7 +164,7 @@ bool toggle(bool pressed, bool driverInput, bool liftInput) {
   } else if (!driverInput) {
     inputCleared = true;
   } else if (inputCleared) {
-    cancelToggle();
+    cancelMacroToggle();
     return false;
   }
 
@@ -170,7 +172,7 @@ bool toggle(bool pressed, bool driverInput, bool liftInput) {
   return step != Step::Idle;
 }
 
-void cancelToggle() {
+void cancelMacroToggle() {
   returnState = Return::None; // a canceled toggle doesn't go back
   if (step == Step::Idle) {
     return;

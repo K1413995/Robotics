@@ -25,12 +25,12 @@ void execute(const Controls &driver) {
                          stick.liftPower != 0; // LIFT STICK: remove this
   const bool driverInput = stickInput || liftInput;
 
-  // The toggle needs the drive, so it takes over from a turn
-  if (driver.toggleMacro.newPress()) {
+  // The macro toggle needs the drive, so it takes over from a turn
+  if (driver.macroToggle.newPress()) {
     Macro::cancelTurn();
   }
-  const bool toggleRunning =
-      Macro::toggle(driver.toggleMacro.newPress(), driverInput, liftInput);
+  const bool toggleRunning = Macro::macroToggle(driver.macroToggle.newPress(),
+                                                driverInput, liftInput);
   const bool turning =
       !toggleRunning && Macro::turn(driver.turnLeft.newPress(),
                                     driver.turnRight.newPress(), stickInput);
@@ -60,7 +60,7 @@ void execute(const Controls &driver) {
     Components::clawOpen();
   }
 
-  // New claw toggle: hold button to run at 100 RPM
-  Components::clawToggle(driver.clawToggle.pressed());
+  // Mounted toggle on the back: runs while held
+  Components::mountedToggle(driver.mountedToggle.pressed());
 }
 } // namespace Controller

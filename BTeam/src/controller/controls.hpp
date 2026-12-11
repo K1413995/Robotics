@@ -53,7 +53,10 @@ struct Controls {
 
   Button liftUp{pros::E_CONTROLLER_DIGITAL_L1};
   Button liftDown{pros::E_CONTROLLER_DIGITAL_L2};
-  Button toggleMacro{pros::E_CONTROLLER_DIGITAL_X};
+  // Macro toggle: one press runs the lift-and-drive toggle sequence
+  Button macroToggle{pros::E_CONTROLLER_DIGITAL_X};
+  // Mounted toggle on the back: runs while held
+  Button mountedToggle{pros::E_CONTROLLER_DIGITAL_R1};
   Button turnLeft{pros::E_CONTROLLER_DIGITAL_LEFT};
   Button turnRight{pros::E_CONTROLLER_DIGITAL_RIGHT};
 
@@ -74,24 +77,23 @@ struct Controls {
   Button driverMode{pros::E_CONTROLLER_DIGITAL_X};
   Button pidMode{pros::E_CONTROLLER_DIGITAL_Y};
 
-  Button clawToggle{pros::E_CONTROLLER_DIGITAL_R1};
-
   static void update(Controls &driver);
 };
 
 // Driver profiles
 
 inline Controls base{};
+// Hold L2 for the mounted toggle, X for the macro toggle
 inline Controls john{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                      .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
-                     .toggleMacro = Button(pros::E_CONTROLLER_DIGITAL_L2),
-                     .clawOpen = Button(pros::E_CONTROLLER_DIGITAL_R1),
-                     .clawToggle = Button(pros::E_CONTROLLER_DIGITAL_Y)};
+                     .macroToggle = Button(pros::E_CONTROLLER_DIGITAL_X),
+                     .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2),
+                     .clawOpen = Button(pros::E_CONTROLLER_DIGITAL_R1)};
 // Like john, but the claw is all on R2 (tap opens, hold intakes)
 // and the cardinal turns are on L1 (left) and R1 (right)
 inline Controls nikolai{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                         .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
-                        .toggleMacro = Button(pros::E_CONTROLLER_DIGITAL_L2),
+                        .macroToggle = Button(pros::E_CONTROLLER_DIGITAL_X),
+                        .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2),
                         .turnLeft = Button(pros::E_CONTROLLER_DIGITAL_L1),
-                        .turnRight = Button(pros::E_CONTROLLER_DIGITAL_R1),
-                        .clawToggle = Button(pros::E_CONTROLLER_DIGITAL_Y)};
+                        .turnRight = Button(pros::E_CONTROLLER_DIGITAL_R1)};
