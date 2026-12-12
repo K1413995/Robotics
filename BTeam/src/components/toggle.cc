@@ -4,11 +4,7 @@
 
 namespace {
 // Speed while running, in rpm (green motor, 200 max)
-<<<<<<< Updated upstream:BTeam/src/components/mountedtoggle.cc
-constexpr int MOUNTED_TOGGLE_VELOCITY = 150;
-=======
-constexpr int TOGGLE_VELOCITY = 100;
->>>>>>> Stashed changes:BTeam/src/components/toggle.cc
+constexpr int TOGGLE_VELOCITY = 150;
 } // namespace
 
 namespace Components {
