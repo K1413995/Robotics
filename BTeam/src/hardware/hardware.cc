@@ -14,7 +14,7 @@ pros::MotorGroup liftMotors({Ports::LIFT_LEFT, Ports::LIFT_RIGHT},
                             pros::MotorEncoderUnits::deg);
 
 pros::Motor claw(Ports::CLAW, pros::v5::MotorGearset::green);
-pros::Motor mountedToggle(Ports::MOUNTED_TOGGLE, pros::v5::MotorGearset::green);
+pros::Motor toggle(Ports::TOGGLE, pros::v5::MotorGearset::green);
 
 pros::MotorGroup leftMotors({Ports::LEFT_FRONT, Ports::LEFT_BACK},
                             pros::v5::MotorGearset::blue);

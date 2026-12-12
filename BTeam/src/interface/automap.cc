@@ -462,6 +462,8 @@ void refreshPanel(const lemlib::Pose &pose, const Mcl::Status &mcl) {
 
   if (!USE_MCL) {
     setText(mclText, shownMcl, 0, "OFF (USE_MCL)", MUTED);
+  } else if (!mcl.running && shownRuns > 0) {
+    setText(mclText, shownMcl, 4, "off, auton over", MUTED);
   } else if (!mcl.running) {
     setText(mclText, shownMcl, 1, "waiting for auton", MUTED);
   } else if (mcl.sensorsUsed == 0) {
@@ -471,7 +473,7 @@ void refreshPanel(const lemlib::Pose &pose, const Mcl::Status &mcl) {
   }
 
   const double spread = std::max(mcl.spreadX, mcl.spreadY) * 2.54;
-  showNumber(spreadText, "\xC2\xB1", mcl.running ? spread : NAN, " cm");
+  showNumber(spreadText, "", mcl.running ? spread : NAN, " cm");
   // How far MCL has moved the position this run, the drift it caught
   showNumber(fixedXText, "X ", shownRuns > 0 ? mcl.fixedX * 2.54 : NAN, "",
              true);

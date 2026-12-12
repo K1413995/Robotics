@@ -53,10 +53,8 @@ struct Controls {
 
   Button liftUp{pros::E_CONTROLLER_DIGITAL_L1};
   Button liftDown{pros::E_CONTROLLER_DIGITAL_L2};
-  // Macro toggle: one press runs the lift-and-drive toggle sequence
-  Button macroToggle{pros::E_CONTROLLER_DIGITAL_X};
-  // Mounted toggle on the back: runs while held
-  Button mountedToggle{pros::E_CONTROLLER_DIGITAL_R1};
+  // Toggle motor on the back: runs while held
+  Button toggle{pros::E_CONTROLLER_DIGITAL_R1};
   // Cardinal turns: right arrow (left thumb) turns left, Y (right thumb)
   // turns right
   Button turnLeft{pros::E_CONTROLLER_DIGITAL_RIGHT};
@@ -87,15 +85,13 @@ struct Controls {
 // Driver profiles
 
 inline Controls base{};
-// Hold L2 for the mounted toggle, X for the macro toggle
+// Hold L2 for the toggle
 inline Controls john{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                      .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
-                     .macroToggle = Button(pros::E_CONTROLLER_DIGITAL_X),
-                     .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2),
+                     .toggle = Button(pros::E_CONTROLLER_DIGITAL_L2),
                      .clawOpen = Button(pros::E_CONTROLLER_DIGITAL_R1)};
 // Like john, but the claw is all on R2 (tap opens, hold intakes).
-// L1 and R1 are free
+// L1, R1 and X are free
 inline Controls nikolai{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                         .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
-                        .macroToggle = Button(pros::E_CONTROLLER_DIGITAL_X),
-                        .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2)};
+                        .toggle = Button(pros::E_CONTROLLER_DIGITAL_L2)};

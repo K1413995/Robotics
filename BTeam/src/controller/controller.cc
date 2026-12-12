@@ -17,40 +17,28 @@ void execute(const Controls &driver) {
   const LiftStick::Output stick = LiftStick::read(driver);
   const int steer = stick.steer;
 
-  // macros control the drive and lift until they finish or get canceled
+  // A turn macro controls the drive until it finishes or a stick cancels it
   const bool stickInput =
       driver.leftY.past(MACRO_CANCEL_STICK) ||
       std::abs(steer) > MACRO_CANCEL_STICK;
-  const bool liftInput = driver.liftUp.pressed() || driver.liftDown.pressed() ||
-                         stick.liftPower != 0; // LIFT STICK: remove this
-  const bool driverInput = stickInput || liftInput;
 
-  // The macro toggle needs the drive, so it takes over from a turn
-  if (driver.macroToggle.newPress()) {
-    Macro::cancelTurn();
+  const bool turning = Macro::turn(driver.turnLeft.newPress(),
+                                   driver.turnRight.newPress(), stickInput);
+
+  // drive
+  if (!turning) {
+    chassis.arcade(drive, steer);
   }
-  const bool toggleRunning = Macro::macroToggle(driver.macroToggle.newPress(),
-                                                driverInput, liftInput);
-  const bool turning =
-      !toggleRunning && Macro::turn(driver.turnLeft.newPress(),
-                                    driver.turnRight.newPress(), stickInput);
 
-  if (!toggleRunning) {
-    // drive
-    if (!turning) {
-      chassis.arcade(drive, steer);
-    }
-
-    // lift still works during a turn
-    if (driver.liftUp.pressed()) {
-      Components::lift(95);
-    } else if (driver.liftDown.pressed()) {
-      Components::lift(-95);
-    } else {
-      Components::lift(0);
-    }
-    Components::liftRaw(stick.liftPower); // LIFT STICK: remove this line
+  // lift still works during a turn
+  if (driver.liftUp.pressed()) {
+    Components::lift(95);
+  } else if (driver.liftDown.pressed()) {
+    Components::lift(-95);
+  } else {
+    Components::lift(0);
   }
+  Components::liftRaw(stick.liftPower); // LIFT STICK: remove this line
 
   // claw: on one shared button, a tap opens and a hold runs the intake
   const bool shared = driver.clawIntake.id() == driver.clawOpen.id();
@@ -60,7 +48,7 @@ void execute(const Controls &driver) {
     Components::clawOpen();
   }
 
-  // Mounted toggle on the back: runs while held
-  Components::mountedToggle(driver.mountedToggle.pressed());
+  // Toggle motor on the back: runs while held
+  Components::toggle(driver.toggle.pressed());
 }
 } // namespace Controller

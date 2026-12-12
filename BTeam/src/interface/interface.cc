@@ -62,7 +62,7 @@ constexpr int ROTATION_WIDTH = 166;
 constexpr int ROTATION_HEIGHT = 202;
 constexpr int ARC_SIZE = 116;
 
-constexpr int MOTOR_COUNT = 7;
+constexpr int MOTOR_COUNT = 8;
 constexpr int DISTANCE_COUNT = 3;
 constexpr int NOT_DRAWN = -2;
 constexpr int MISSING = -1;
@@ -360,6 +360,8 @@ void buildMotorPanel(lv_obj_t *screen) {
   addTile(panel, 5, "Lift R", Hardware::liftMotors, 1,
           std::abs(Ports::LIFT_RIGHT), 1, 1);
   addTile(panel, 6, "Claw", Hardware::claw, 0, std::abs(Ports::CLAW), 1, 2);
+  addTile(panel, 7, "Toggle", Hardware::toggle, 0, std::abs(Ports::TOGGLE), 1,
+          3);
 }
 
 void buildDistancePanel(lv_obj_t *screen) {

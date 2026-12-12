@@ -76,7 +76,7 @@ void haltRobot() {
   chassis.cancelAllMotions();
   chassis.tank(0, 0, true);
   Components::clawIntake(false); // a canceled auton could leave it on
-  Components::mountedToggle(false);
+  Components::toggle(false);
   Components::lift(0);
   Components::liftBy(0); // hold wherever the lift is now
 }
@@ -94,7 +94,7 @@ void enterMode(Mode next) {
     chassis.tank(0, 0, true);
     Components::lift(0);
     Components::clawIntake(false);
-    Components::mountedToggle(false);
+    Components::toggle(false);
     autoState = AutoState::Ready;
     wallReadFailed = false;
     startAllowedAt = pros::millis() + DOUBLE_TAP_MS;

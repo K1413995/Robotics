@@ -20,6 +20,6 @@ void clawIntake(bool in);
 void clawOpen();
 bool clawOpening();
 
-// Mounted toggle on the back: runs while true, brakes once false
-void mountedToggle(bool run);
+// Toggle motor on the back: runs while true, brakes once false
+void toggle(bool run);
 } // namespace Components

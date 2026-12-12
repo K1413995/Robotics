@@ -50,7 +50,7 @@ static void clearDriverInput() {
   Components::lift(0);
   Components::liftRaw(0);
   Components::clawIntake(false);
-  Components::mountedToggle(false);
+  Components::toggle(false);
 }
 
 void disabled() { clearDriverInput(); }

@@ -35,6 +35,11 @@ void turnTo(float heading, int timeout, lemlib::TurnToHeadingParams params) {
   chassis.turnToHeading(sideHeading(heading), timeout, params);
 }
 
+void facePoint(float xCm, float yCm, int timeout,
+               lemlib::TurnToPointParams params) {
+  chassis.turnToPoint(cm(xCm), sideY(cm(yCm)), timeout, params);
+}
+
 // Relative to the robot itself, so nothing needs flipping
 void driveStraight(float distanceCm, int timeout,
                    lemlib::MoveToPointParams params) {

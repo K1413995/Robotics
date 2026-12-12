@@ -95,8 +95,7 @@ bool driverTookOver(const Controls &driver) {
          driver.rightY.past(STICK_DEADBAND) ||
          robotButtonPressed(driver.liftUp, driver) ||
          robotButtonPressed(driver.liftDown, driver) ||
-         robotButtonPressed(driver.macroToggle, driver) ||
-         robotButtonPressed(driver.mountedToggle, driver) ||
+         robotButtonPressed(driver.toggle, driver) ||
          robotButtonPressed(driver.turnLeft, driver) ||
          robotButtonPressed(driver.turnRight, driver) ||
          robotButtonPressed(driver.clawIntake, driver) ||

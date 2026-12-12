@@ -3,10 +3,11 @@ ROUTE PREVIEW
 Draws an auton from src/auton/auton.cc on the field, the way Jerry.io shows it,
 so you can check points and lines without running the robot.
 
-It reads the moves straight out of the auton's code (the numbers have to be
-written in the move, like pointTo(120, -150, ...)), then plays them back
+It reads the moves straight out of the auton's code, then plays them back
 perfectly: straight lines, exact turns, no sliding. So it shows what the code
 ASKS for, not what the robot really does.
+It understands numbers or constexpr names from the top of auton.cc
+(pointTo(TURN_X, LOAD_Y, ...)), for loops, if blocks, and dropFrom().
 
 Usage (from the BTeam folder):
   python tools/routepreview.py                 match auton, left side
@@ -68,17 +69,128 @@ def auton_body(name):
     raise ValueError("couldn't find the end of " + name)
 
 
-def read_moves(body):
-    """Each move in order, as (kind, numbers, backwards, line of code)."""
-    moves = []
-    pattern = re.compile(r"\b(pointTo|moveTo|turnTo|straightToY|driveStraight)\s*\(([^;]*)\);")
-    for line in body.splitlines():
-        code = line.split("//")[0]
-        for match in pattern.finditer(code):
-            kind, args = match.group(1), match.group(2)
-            numbers = [float(n) for n in re.findall(NUMBER, args.split("{")[0])]
+class Spot:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+
+def read_constants():
+    """constexpr numbers from auton.cc, by name."""
+    text = re.sub(r"//[^\n]*", "", AUTON_FILE.read_text(encoding="utf-8"))
+    env = {}
+    for name, expr in re.findall(r"constexpr\s+[\w:]+\s+(\w+)\s*=\s*([^;{]+);", text):
+        try:
+            env[name] = float(evaluate(expr, env))
+        except Exception:
+            pass  # not a plain number, like LiftConfig::MIN_ANGLE
+    return env
+
+
+def evaluate(expr, env):
+    expr = re.sub(r"(\d)f\b", r"\1", expr.strip())
+    expr = expr.replace("&&", " and ").replace("||", " or ")
+    expr = re.sub(r"!(?!=)", " not ", expr)
+    return eval(expr, {"__builtins__": {}}, env)
+
+
+def split_args(args):
+    """Top level comma split, leaving out {...} move styles."""
+    parts, depth, current = [], 0, ""
+    for ch in args:
+        if ch in "({":
+            depth += 1
+        elif ch in ")}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(current)
+            current = ""
+        else:
+            current += ch
+    parts.append(current)
+    return [p for p in parts if p.strip() and "{" not in p]
+
+
+def matching(text, i, open_ch, close_ch):
+    """Index just past the bracket that closes the one at text[i]."""
+    depth = 0
+    for j in range(i, len(text)):
+        if text[j] == open_ch:
+            depth += 1
+        elif text[j] == close_ch:
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    raise ValueError("unmatched " + open_ch)
+
+
+MOVES = ("pointTo", "moveTo", "turnTo", "facePoint", "straightToY", "driveStraight")
+
+
+def read_moves(body, env=None, moves=None):
+    """Each move in order, as (kind, numbers, backwards, line of code).
+    Every if block counts as taken, except where its condition can be worked
+    out from loop counters (like if (stack > 0)). One line ifs like
+    if (!finished()) return; are skipped."""
+    env = dict(read_constants()) if env is None else env
+    moves = [] if moves is None else moves
+    text = re.sub(r"//[^\n]*", "", body)
+    i = 0
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
+            continue
+        loop = re.match(r"for\s*\(", text[i:])
+        branch = re.match(r"if\s*\(", text[i:])
+        if loop or branch:
+            open_at = text.index("(", i)
+            close_at = matching(text, open_at, "(", ")")
+            header = text[open_at + 1:close_at - 1]
+            rest = close_at + len(text[close_at:]) - len(text[close_at:].lstrip())
+            if text[rest] != "{":
+                i = text.index(";", rest) + 1  # one line if, like ... return;
+                continue
+            end = matching(text, rest, "{", "}")
+            inner = text[rest + 1:end - 1]
+            if loop:
+                m = re.match(r"\s*int\s+(\w+)\s*=\s*([^;]+);\s*\w+\s*(<=|<)\s*([^;]+);", header)
+                name, first = m.group(1), int(evaluate(m.group(2), env))
+                last = int(evaluate(m.group(4), env)) - (1 if m.group(3) == "<" else 0)
+                for value in range(first, last + 1):
+                    env[name] = value
+                    read_moves(inner, env, moves)
+            else:
+                try:
+                    taken = bool(evaluate(header, env))
+                except Exception:
+                    taken = True
+                if taken:
+                    read_moves(inner, env, moves)
+            i = end
+            continue
+        end = text.find(";", i)
+        if end < 0:
+            break
+        statement = text[i:end].strip()
+        i = end + 1
+        spot = re.match(r"(?:const\s+)?Spot\s+(\w+)\s*=\s*dropFrom\((.*)\)$", statement, re.S)
+        if spot:
+            fx, fy = (evaluate(a, env) for a in split_args(spot.group(2)))
+            dx, dy = env["GOAL_X"] - fx, env["GOAL_Y"] - fy
+            length = math.hypot(dx, dy)
+            env[spot.group(1)] = Spot(env["GOAL_X"] - dx / length * env["PIN_AHEAD"],
+                                      env["GOAL_Y"] - dy / length * env["PIN_AHEAD"])
+            continue
+        call = re.match(r"(\w+)\s*\((.*)\)$", statement, re.S)
+        if call and call.group(1) in MOVES:
+            args = call.group(2)
+            numbers = []
+            for a in split_args(args):
+                try:
+                    numbers.append(float(evaluate(a, env)))
+                except Exception:
+                    break
             backwards = "BACK" in args or "forwards = false" in args
-            moves.append((kind, numbers, backwards, line.strip()))
+            moves.append((call.group(1), numbers, backwards, " ".join(statement.split())))
     return moves
 
 
@@ -106,6 +218,8 @@ def play(moves, right):
             x, y, heading = n[0], n[1] * flip, side_heading(n[2])
         elif kind == "turnTo":
             heading = side_heading(n[0])
+        elif kind == "facePoint":
+            heading = facing(x, y, n[0], n[1] * flip, False)
         elif kind == "straightToY":
             along = math.cos(math.radians(heading))
             if abs(along) >= 0.1:

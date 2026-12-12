@@ -33,6 +33,9 @@ void pointTo(float xCm, float yCm, int timeout,
 // Turns in place to a heading
 void turnTo(float heading, int timeout,
             lemlib::TurnToHeadingParams params = {});
+// Turns in place to face a point
+void facePoint(float xCm, float yCm, int timeout,
+               lemlib::TurnToPointParams params = {});
 // Straight along the way the robot faces now: + forward, - backward, in cm
 void driveStraight(float distanceCm, int timeout,
                    lemlib::MoveToPointParams params = {});

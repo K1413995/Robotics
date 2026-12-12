@@ -34,8 +34,7 @@ void Controls::update(Controls &driver) {
 
   driver.liftUp.update();
   driver.liftDown.update();
-  driver.macroToggle.update();
-  driver.mountedToggle.update();
+  driver.toggle.update();
   driver.turnLeft.update();
   driver.turnRight.update();
 
