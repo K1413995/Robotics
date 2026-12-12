@@ -5,7 +5,7 @@
 
 namespace {
 // Speed while running, in rpm (green motor, 200 max)
-constexpr int MOUNTED_TOGGLE_VELOCITY = 100;
+constexpr int MOUNTED_TOGGLE_VELOCITY = 150;
 } // namespace
 
 namespace Components {
