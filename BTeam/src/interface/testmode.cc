@@ -1,4 +1,5 @@
 // TEST MODES
+// Double tap A for auto, X for driver, up arrow for the PID tuner.
 // A double tap of A only enters auto mode from driver mode, because A is the
 // enter button in the PID tuner and a fast double enter shouldn't leave it
 #include "testmode.hpp"
@@ -217,7 +218,7 @@ void drawStatus() {
   std::snprintf(line, sizeof(line), "%s %s", sideName(),
                 Settings::positionOk() ? "Pos OK" : "CHECK POS");
   CtrlScreen::write(1, line);
-  CtrlScreen::write(2, "AA auto YY PID");
+  CtrlScreen::write(2, "AA auto ^^ PID");
 }
 
 } // namespace

@@ -101,7 +101,8 @@ bool driverTookOver(const Controls &driver) {
          robotButtonPressed(driver.turnRight, driver) ||
          robotButtonPressed(driver.clawIntake, driver) ||
          robotButtonPressed(driver.clawOpen, driver) ||
-         driver.driverMode.pressed() || driver.pidMode.pressed();
+         robotButtonPressed(driver.driverMode, driver) ||
+         robotButtonPressed(driver.pidMode, driver);
 }
 
 } // namespace

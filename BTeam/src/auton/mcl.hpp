@@ -35,6 +35,9 @@ struct Status {
   float spreadX = 0; // inches, how sure it is: small = sure
   float spreadY = 0;
   int sensorsUsed = 0; // distance sensors that counted on the last loop
+  int usedMask = 0;    // which ones: bit 0 left, bit 1 right, bit 2 back
+  float fixedX = 0;    // inches MCL has moved the position since start()
+  float fixedY = 0;
 };
 Status status();
 

@@ -37,8 +37,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 # SETTINGS
 START = (150.0, -150.0, 270.0)  # left side start: x, y, heading
-ROBOT_LENGTH = 34.29  # cm, front to back (13.5 in)
-ROBOT_WIDTH = 29.21  # cm, side to side (11.5 in)
+ROBOT_LENGTH = 38.1  # cm, front to back (15 in)
+ROBOT_WIDTH = 34.61  # cm, side to side (13.625 in)
 FIELD_INSIDE = 140.4 * 2.54  # wall to wall, matches autonconfig.hpp
 IMAGE_SPAN = 369.0  # cm across a Jerry.io field image
 SIZE = 1000  # output image pixels

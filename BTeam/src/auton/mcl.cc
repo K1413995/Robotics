@@ -59,7 +59,11 @@ std::atomic<bool> active{false};
 std::atomic<bool> restart{false};
 // For status(), written by the MCL task only
 std::atomic<float> shownX{0}, shownY{0}, shownSpreadX{0}, shownSpreadY{0};
-std::atomic<int> shownUsed{0};
+std::atomic<int> shownUsed{0}, shownMask{0};
+std::atomic<float> shownFixedX{0}, shownFixedY{0};
+// Written by the MCL task only
+double fixedX = 0;
+double fixedY = 0;
 
 lemlib::Pose lastPose(0, 0, 0);
 
@@ -140,12 +144,14 @@ void average(double &x, double &y, double &spreadX, double &spreadY) {
 
 // 2. SCORE: compare every sensor's reading to what each guess expects.
 // Returns how many sensors counted
-int score(double theta, double middleX, double middleY) {
+int score(double theta, double middleX, double middleY, int &usedMask) {
   std::vector<double> logScore(MCL_PARTICLES, 0.0);
   const double squareEnough = std::cos(MCL_MAX_BEAM_ANGLE * DEG_TO_RAD);
   int used = 0;
+  usedMask = 0;
 
-  for (const Sensor &sensor : SENSORS) {
+  for (std::size_t s = 0; s < SENSORS.size(); s++) {
+    const Sensor &sensor = SENSORS[s];
     if (!measured(sensor.offset)) {
       continue;
     }
@@ -190,6 +196,7 @@ int score(double theta, double middleX, double middleY) {
       logScore[i] += std::log(std::exp(-0.5 * z * z) + MCL_OUTLIER_FLOOR);
     }
     used++;
+    usedMask |= 1 << s;
   }
 
   if (used == 0) {
@@ -265,6 +272,8 @@ void nudge(double middleX, double middleY, double spreadX, double spreadY,
   // The next odometry change is measured from the corrected spot
   lastPose.x += moveX;
   lastPose.y += moveY;
+  fixedX += moveX;
+  fixedY += moveY;
 }
 
 void loop() {
@@ -280,7 +289,12 @@ void loop() {
     const double dy = pose.y - lastPose.y;
 
     // A big jump means something set the position on purpose: start over there
-    if (restart.exchange(false) || std::hypot(dx, dy) > MCL_RESTART_JUMP) {
+    const bool fresh = restart.exchange(false);
+    if (fresh) {
+      fixedX = 0;
+      fixedY = 0;
+    }
+    if (fresh || std::hypot(dx, dy) > MCL_RESTART_JUMP) {
       scatter(pose.x, pose.y, MCL_START_SPREAD);
     } else {
       predict(dx, dy, std::fabs(pose.theta - lastPose.theta), theta);
@@ -289,7 +303,8 @@ void loop() {
 
     double x, y, spreadX, spreadY;
     average(x, y, spreadX, spreadY);
-    const int used = score(theta, x, y);
+    int usedMask = 0;
+    const int used = score(theta, x, y, usedMask);
     if (used > 0) {
       average(x, y, spreadX, spreadY);
       resample();
@@ -301,6 +316,9 @@ void loop() {
     shownSpreadX = static_cast<float>(spreadX);
     shownSpreadY = static_cast<float>(spreadY);
     shownUsed = used;
+    shownMask = usedMask;
+    shownFixedX = static_cast<float>(fixedX);
+    shownFixedY = static_cast<float>(fixedY);
 
     const std::uint32_t spent = pros::millis() - started;
     pros::delay(spent < MCL_LOOP_MS ? MCL_LOOP_MS - spent : 1);
@@ -323,8 +341,17 @@ void stop() { active = false; }
 bool running() { return active.load(); }
 
 Status status() {
-  return Status{active.load(),       shownX.load(),       shownY.load(),
-                shownSpreadX.load(), shownSpreadY.load(), shownUsed.load()};
+  Status s;
+  s.running = active.load();
+  s.x = shownX.load();
+  s.y = shownY.load();
+  s.spreadX = shownSpreadX.load();
+  s.spreadY = shownSpreadY.load();
+  s.sensorsUsed = shownUsed.load();
+  s.usedMask = shownMask.load();
+  s.fixedX = shownFixedX.load();
+  s.fixedY = shownFixedY.load();
+  return s;
 }
 
 } // namespace Mcl

@@ -6,7 +6,7 @@
 //   A A: auto mode. One tap of A starts or stops the auton,
 //        and left or right picks the side while it is stopped
 //   X X: driver control
-//   Y Y: PID tuner
+//   Up Up: PID tuner (Y swaps its pages)
 namespace TestMode {
 // Call once at the start of opcontrol
 void begin();

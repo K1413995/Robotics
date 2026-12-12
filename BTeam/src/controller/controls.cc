@@ -52,4 +52,5 @@ void Controls::update(Controls &driver) {
   driver.autoMode.update();
   driver.driverMode.update();
   driver.pidMode.update();
+  driver.pidPage.update();
 }

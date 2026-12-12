@@ -57,8 +57,10 @@ struct Controls {
   Button macroToggle{pros::E_CONTROLLER_DIGITAL_X};
   // Mounted toggle on the back: runs while held
   Button mountedToggle{pros::E_CONTROLLER_DIGITAL_R1};
-  Button turnLeft{pros::E_CONTROLLER_DIGITAL_LEFT};
-  Button turnRight{pros::E_CONTROLLER_DIGITAL_RIGHT};
+  // Cardinal turns: right arrow (left thumb) turns left, Y (right thumb)
+  // turns right
+  Button turnLeft{pros::E_CONTROLLER_DIGITAL_RIGHT};
+  Button turnRight{pros::E_CONTROLLER_DIGITAL_Y};
 
   // On the same button, a tap opens and a hold (150 ms) runs the intake
   Button clawIntake{pros::E_CONTROLLER_DIGITAL_R2};
@@ -75,7 +77,9 @@ struct Controls {
   // Test code only: double tap to switch modes
   Button autoMode{pros::E_CONTROLLER_DIGITAL_A};
   Button driverMode{pros::E_CONTROLLER_DIGITAL_X};
-  Button pidMode{pros::E_CONTROLLER_DIGITAL_Y};
+  Button pidMode{pros::E_CONTROLLER_DIGITAL_UP};
+  // In the PID tuner: swaps between the graph and the tune page
+  Button pidPage{pros::E_CONTROLLER_DIGITAL_Y};
 
   static void update(Controls &driver);
 };
@@ -89,11 +93,9 @@ inline Controls john{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                      .macroToggle = Button(pros::E_CONTROLLER_DIGITAL_X),
                      .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2),
                      .clawOpen = Button(pros::E_CONTROLLER_DIGITAL_R1)};
-// Like john, but the claw is all on R2 (tap opens, hold intakes)
-// and the cardinal turns are on L1 (left) and R1 (right)
+// Like john, but the claw is all on R2 (tap opens, hold intakes).
+// L1 and R1 are free
 inline Controls nikolai{.liftUp = Button(pros::E_CONTROLLER_DIGITAL_B),
                         .liftDown = Button(pros::E_CONTROLLER_DIGITAL_DOWN),
                         .macroToggle = Button(pros::E_CONTROLLER_DIGITAL_X),
-                        .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2),
-                        .turnLeft = Button(pros::E_CONTROLLER_DIGITAL_L1),
-                        .turnRight = Button(pros::E_CONTROLLER_DIGITAL_R1)};
+                        .mountedToggle = Button(pros::E_CONTROLLER_DIGITAL_L2)};

@@ -709,7 +709,7 @@ void close() {
 
 void update(const Controls &driver) {
   View &v = view();
-  if (driver.pidMode.newPress()) {
+  if (driver.pidPage.newPress()) {
     v.page = v.page.load() == PAGE_GRAPH ? PAGE_TUNE : PAGE_GRAPH;
   }
 

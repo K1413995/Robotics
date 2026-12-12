@@ -1,6 +1,8 @@
 // INTERFACE
-// Brain screen with position, motor temps, distance sensors, and lift rotation
+// Brain screen with position, motor temps, distance sensors, and lift rotation.
+// Tap it to switch to the auton map (automap.cc)
 #include "interface.hpp"
+#include "automap.hpp"
 #include "../components/components.hpp"
 #include "../hardware/hardware.hpp"
 #include "liblvgl/lvgl.h"
@@ -17,6 +19,7 @@ namespace {
 std::atomic<const char *> modeLabel{nullptr};
 const char *shownMode = nullptr;
 lv_obj_t *teamText = nullptr;
+lv_obj_t *dashboard = nullptr;
 
 // SETTINGS
 // Motor turns yellow at this temperature, in Celsius
@@ -259,6 +262,10 @@ void refreshPosition() {
 }
 
 void refresh(lv_timer_t *) {
+  // Nothing to update while the map or PID page is up
+  if (lv_screen_active() != dashboard) {
+    return;
+  }
   int hot = 0;
   int missing = 0;
 
@@ -401,6 +408,7 @@ void buildRotationPanel(lv_obj_t *screen) {
 
 void buildScreen(lv_timer_t *) {
   lv_obj_t *screen = lv_screen_active();
+  dashboard = screen;
   lv_obj_clean(screen);
   lv_obj_set_style_bg_color(screen, lv_color_hex(BACKGROUND), 0);
   lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
@@ -425,6 +433,8 @@ void buildScreen(lv_timer_t *) {
 
   refresh(nullptr);
   lv_timer_create(refresh, REFRESH_MS, nullptr);
+
+  AutoMap::build(screen);
 }
 
 } // namespace
